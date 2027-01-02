@@ -67,7 +67,12 @@ def _check_split_ids(checkpoint: dict, split_ids: dict[str, list[str]],
     for key, current in split_ids.items():
         split = "training" if key == "training_sample_ids" else "validation"
         saved = checkpoint[key]
-        if not isinstance(saved, list) or any(not isinstance(s, str) or not s for s in saved):
+        if (
+            not isinstance(saved, list)
+            or not saved
+            or any(not isinstance(s, str) or not s.strip() for s in saved)
+            or len(set(saved)) != len(saved)
+        ):
             raise ValueError(f"{label} has invalid {split} sample IDs")
         if saved != current:
             raise ValueError(

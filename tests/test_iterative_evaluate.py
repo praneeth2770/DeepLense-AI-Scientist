@@ -40,8 +40,22 @@ def evaluator(monkeypatch):
         ("unchanged", ["a", "b"], ["a", "b"]),
         ("legacy", None, ["a", "b"]),
         ("malformed", None, ["a", "b"]),
+        ("empty", [], ["a", "b"]),
+        ("whitespace", ["a", " "], ["a", "b"]),
+        ("duplicate", ["a", "a"], ["a", "b"]),
     ],
-    ids=["replaced", "extra", "missing", "reordered", "unchanged", "legacy", "malformed"],
+    ids=[
+        "replaced",
+        "extra",
+        "missing",
+        "reordered",
+        "unchanged",
+        "legacy",
+        "malformed",
+        "empty",
+        "whitespace",
+        "duplicate",
+    ],
 )
 def test_evaluator_checks_selected_checkpoint_ids(
     evaluator, tmp_path, monkeypatch, capsys, case, recorded_ids, current_ids
@@ -80,8 +94,9 @@ def test_evaluator_checks_selected_checkpoint_ids(
         with pytest.raises(SystemExit) as raised:
             evaluator.main()
         assert raised.value.code == 2
-        message = ("invalid validation sample IDs" if case == "malformed"
-                   else "different validation sample IDs")
+        message = ("invalid validation sample IDs"
+            if case in ("malformed", "empty", "whitespace", "duplicate")
+            else "different validation sample IDs")
         assert message in capsys.readouterr().err
         build.assert_not_called()
         predict.assert_not_called()
